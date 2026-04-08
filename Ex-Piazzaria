@@ -1,0 +1,102 @@
+menu = {
+    'calabresa': {'price': 30.00, 'ingredients': {'massa': 1, 'molho': 1, 'queijo': 1, 'calabresa': 1}},
+    'frango': {'price': 35.00, 'ingredients': {'massa': 1, 'molho': 1, 'queijo': 1, 'frango': 1}},
+    'portuguesa': {'price': 40.00, 'ingredients': {'massa': 1, 'molho': 1, 'queijo': 1, 'presunto': 1, 'ovo': 1, 'cebola': 1}},
+    'marguerita': {'price': 32.00, 'ingredients': {'massa': 1, 'molho': 1, 'queijo': 1, 'tomate': 1, 'manjericão': 1}},
+    'quatro queijos': {'price': 45.00, 'ingredients': {'massa': 1, 'molho': 1, 'queijo': 4}} # Mais queijo para 4 queijos
+}
+
+stock = {
+    'massa': 10,
+    'molho': 15,
+    'queijo': 20,
+    'calabresa': 8,
+    'frango': 7,
+    'presunto': 12,
+    'ovo': 10,
+    'cebola': 10,
+    'tomate': 15,
+    'manjericão': 5
+}
+
+def display_menu():
+    print("\n--- Nosso Cardápio ---")
+    for pizza, details in menu.items():
+        print(f"{pizza.capitalize()}: R${details['price']:.2f}")
+    print("----------------------")
+
+def display_stock():
+    print("\n--- Estoque de Ingredientes ---")
+    for ingredient, quantity in stock.items():
+        print(f"{ingredient.capitalize()}: {quantity}")
+    print("-------------------------------")
+
+def check_stock(pizza_type, quantity_needed):
+    for ingredient, amount in menu[pizza_type]['ingredients'].items():
+        if stock.get(ingredient, 0) < amount * quantity_needed:
+            print(f"Estoque insuficiente de {ingredient} para {quantity_needed} pizza(s) de {pizza_type}!")
+            return False
+    return True
+
+def prepare_pizza(pizza_type, quantity):
+    if not check_stock(pizza_type, quantity):
+        return False
+    for ingredient, amount in menu[pizza_type]['ingredients'].items():
+        stock[ingredient] -= amount * quantity
+    print(f"Preparando {quantity} pizza(s) de {pizza_type}... Feito!")
+    return True
+
+def take_order_with_stock():
+    customer_order = {}
+    while True:
+        display_menu()
+        display_stock()
+        pizza_choice = input("Escolha sua pizza (ou 'finalizar' para encerrar o pedido): ").lower()
+        if pizza_choice == 'finalizar':
+            break
+
+        if pizza_choice in menu:
+            try:
+                quantity = int(input(f"Quantas {pizza_choice} você deseja? "))
+                if quantity > 0:
+                    if check_stock(pizza_choice, quantity):
+                        customer_order[pizza_choice] = customer_order.get(pizza_choice, 0) + quantity
+                        print(f"{quantity} pizza(s) de {pizza_choice} adicionada(s) ao pedido.")
+                    else:
+                        print("Não foi possível adicionar ao pedido devido ao estoque.")
+                else:
+                    print("A quantidade deve ser um número positivo.")
+            except ValueError:
+                print("Entrada inválida. Por favor, digite um número.")
+        else:
+            print("Pizza não encontrada no cardápio. Por favor, escolha uma pizza válida.")
+    return customer_order
+
+def process_order(order):
+    total_cost = 0
+    print("\n--- Processando Pedido ---")
+    for pizza, quantity in order.items():
+        if prepare_pizza(pizza, quantity):
+            pizza_price = menu[pizza]['price']
+            item_total = pizza_price * quantity
+            total_cost += item_total
+            print(f"{quantity} pizza(s) de {pizza} entregue(s). Custo: R${item_total:.2f}")
+        else:
+            print(f"Falha ao preparar {quantity} pizza(s) de {pizza}. Reembolso ou ajuste necessário.")
+    print("\n--- Resumo Final do Pedido ---")
+    if total_cost > 0:
+        print(f"Custo Total do Pedido: R${total_cost:.2f}")
+    else:
+        print("Nenhum item foi processado com sucesso.")
+    print("------------------------------")
+    display_stock() # Mostrar estoque atualizado
+
+
+
+print("Bem-vindo à Pizzaria! Gerenciamento de Pedidos e Estoque.")
+cliente_pedido_completo = take_order_with_stock()
+
+if cliente_pedido_completo:
+    process_order(cliente_pedido_completo)
+else:
+    print("Nenhum pedido foi feito. A pizzaria continua aguardando!")
